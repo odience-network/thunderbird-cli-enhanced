@@ -11,18 +11,18 @@ batched into one add-on version and one ATN manual review.
 
 ## Watermark
 
-Last run: **2026-11-23** (ODIAA-2938). Previous: 2026-11-16 (ODIAA-2850), 2026-11-09 (ODIAA-2762), 2026-11-02 (ODIAA-2682), 2026-10-26 (ODIAA-2614), 2026-10-19 (ODIAA-2541), 2026-10-12 (ODIAA-2491), 2026-10-05 (ODIAA-2402, first run).
+Last run: **2026-11-30** (ODIAA-3001). Previous: 2026-11-23 (ODIAA-2938), 2026-11-16 (ODIAA-2850), 2026-11-09 (ODIAA-2762), 2026-11-02 (ODIAA-2682), 2026-10-26 (ODIAA-2614), 2026-10-19 (ODIAA-2541), 2026-10-12 (ODIAA-2491), 2026-10-05 (ODIAA-2402, first run).
 
-Upstream `vitalio-sh/thunderbird-cli` `main`: **`ac19bd4`** (2026-11-12; was `465613d` from our baseline until then). No change on 2026-11-23.
+Upstream `vitalio-sh/thunderbird-cli` `main`: **`ac19bd4`** (2026-11-12; was `465613d` from our baseline until then). No change on 2026-11-23 or 2026-11-30.
 Other upstream heads: `fix/1.1.1` `27b8c70` and `integrate/open-prs` `c5e5d02` (both merged into `main`).
 The Dependabot PRs #31–#35, #37, #39 and #41 and the fork PRs #26, #27, #38 and #40 were merged or closed on 2026-11-12.
-Open upstream PRs: #50 and #51 (reinhardullrich). Open upstream issues: #52 and #53.
+Open upstream PRs: #50 and #51 (reinhardullrich), #54 (detrax, 2026-11-24). Open upstream issues: #52 and #53.
 Latest upstream release: `v1.2.0` (2026-11-12, add-on 2.2.0). Before that: `v1.1.1` (same day, add-on 2.1.1).
 
-Thunderbird: release 160.0, beta 161.0b4, ESR 153.7.0esr. Our
-`strict_max_version` is `156.*` (see ODIAA-2403). webext-experiments `calendar/`: latest commit `b094c85` (2026-11-20); our pin is still `b7f7cb3`.
+Thunderbird: release 161.0, beta 162.0b2, ESR 153.8.0esr. Our
+`strict_max_version` is `156.*` (see ODIAA-2403). webext-experiments `calendar/`: latest commit `b094c85` (2026-11-20); our pin is still `b7f7cb3`. No new `calendar/` commit as of 2026-11-30.
 
-Forks (15), last-seen head per branch with commits ahead of upstream `main`:
+Forks (16), last-seen head per branch with commits ahead of upstream `main`:
 
 | Fork | Branch | Ahead | Last-seen SHA |
 |---|---|---|---|
@@ -34,13 +34,14 @@ Forks (15), last-seen head per branch with commits ahead of upstream `main`:
 | broadaxe | main | 8 | `c37c772` |
 | broadaxe | bridge-auth-hardening | 2 | `41ed108` |
 | ph-fritsch | fix/reply-identity-and-sort-pagination | 1 | `e399149` |
-| DreatNU-oss | meu | 28 | `2fb42d7` |
+| DreatNU-oss | meu | 35 | `740a7e3` |
 | inrainbws | main | 11 | `dfaadd1` |
 | jctots | fix/bridge-auth-token | 1 | `ba56442` |
 | le-dawg | main | 16 | `777d58a` |
 | reinhardullrich | main | 9 | `8cf32b9` |
 | reinhardullrich | fix/reply-quoted-images | 1 | `63d298d` (= upstream PR #50) |
 | reinhardullrich | feat/optional-inline-forwarding | 1 | `4a08c03` (= upstream PR #51) |
+| detrax | fix/search-newest-first | 1 | `5fa4b47` (= upstream PR #54) |
 | dboeckenhoff | main | 8 | `3d55b5e` |
 | dboeckenhoff | feat/compose-attachments | 7 | `8b203ad` |
 | marcreynolds | security/bridge-hardening | 2 | `43b5c17` |
@@ -54,7 +55,7 @@ No unique commits: mikepage, FernDragonborn `main` and `harden-bridge-paths` (`2
 2026-10-20, `main` = upstream `465613d`), and the `main` of ph-fritsch, DreatNU-oss, jctots and marcreynolds. Dependabot branches on forks are
 ignored, because our own `npm audit` covers dependencies.
 
-Our repo `odience-network/thunderbird-cli-enhanced`: no issues and no forks as of 2026-11-23 (only our own PRs; #41 still open).
+Our repo `odience-network/thunderbird-cli-enhanced`: no issues and no forks as of 2026-11-30 (only our own PRs; #41 still open).
 PRs #36–#40 were merged into `main` on 2026-11-09 with board approval (ODIAA-2762); no tag or release.
 
 ## Triage ledger
@@ -224,6 +225,17 @@ Decision values: adopted PR #N, backlog ODIAA-N, rejected (reason), already in m
 | other forks | — | No push since 2026-11-16 | nothing new |
 | Thunderbird | 161.0b4; webext-experiments `calendar/` `9fee882`…`b094c85` | Calendar Experiment: old item in `onUpdated`, ISO 8601 `items.query` ranges, format detection and capability validation on create/update | backlog ODIAA-2403 (comment: re-pin to `b094c85` and retest with the version bump) |
 
+### 2026-11-30
+
+| Source | Ref | Summary | Decision |
+|---|---|---|---|
+| upstream | `main`, releases, issues | No change since 2026-11-23 (`main` `ac19bd4`, release `v1.2.0`) | nothing new |
+| upstream | PR #54, detrax `5fa4b47` | `/messages/search` cuts at `limit` in database order (oldest first) before sorting, so broad queries return old mail | backlog ODIAA-2403 (comment). Ours has the same bug: both search paths cut before sorting, the no-query path never sorts, and the query path recomputes `hasMore` after the cut, so it is always `false` |
+| detrax | new fork (2026-11-24) | Only the PR #54 branch is ahead | triaged above |
+| DreatNU-oss | `c73586e`…`740a7e3` (7 commits) | Personal triage rules (`REGRAS-TRIAGEM.md`) | rejected: personal deployment, not product |
+| other forks | — | No push since 2026-11-23 | nothing new |
+| Thunderbird | 161.0 release, 162.0b2, ESR 153.8.0esr | Above our `strict_max_version` `156.*`; webext-experiments `calendar/` unchanged (`b094c85`) | backlog ODIAA-2403 (comment: target `161.*` or later) |
+
 ### Ideas from similar projects (ideas only, no code read)
 
 | Project | Idea | Decision |
@@ -245,3 +257,5 @@ Decision values: adopted PR #N, backlog ODIAA-N, rejected (reason), already in m
 | commonpost/thunderbird-mcp (v0.26.0) | `listEvents`/`listTasks` cut long lists and take `offset` | deferred: our `calendar_events` and `task_list` have no paging; candidate MCP/CLI change |
 | commonpost/thunderbird-mcp | One-click `.mcpb` bundle for Claude Desktop | deferred: packaging idea; check with the npm release flow |
 | commonpost/thunderbird-mcp (v0.26.1) | Tool descriptions name the tool to use instead or next | deferred: candidate for an MCP description pass (docs-only, no contract change) |
+| commonpost/thunderbird-mcp (v0.27.0–v0.27.2) | A tool the assistant calls to save a local bug report (call, result, expected) about a misbehaving tool; the user reviews it before anything is sent | deferred: candidate for a CLI/MCP `report-problem` that writes a local file only (no network) |
+| MakeDo654/thunderbird-mcp (v0.2.0) | Learn the user's writing style from what happens to assistant drafts (sent, edited, discarded) | rejected for now: stores derived data about the user's mail; out of scope without a privacy design |
