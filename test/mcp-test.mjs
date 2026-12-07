@@ -131,7 +131,7 @@ function handle({ method, path, body }) {
       subject: "Test",
       author: "a@b.com",
       date: "2026-04-01",
-      parts: { text: "Hello world body text", html: "", attachments: [] },
+      parts: { text: "Hello world body text", html: "<p>Hello world body text</p>", attachments: [] },
     };
   if (path?.match(/\/raw$/)) return { raw: "From: a@b.com\nSubject: Test\n\nBody" };
   if (path?.match(/\/headers$/)) return { id: 1, subject: "Test", author: "a@b.com" };
@@ -480,7 +480,7 @@ test(
 test(
   "email_read default",
   await client.callTool("email_read", { messageId: 1 }),
-  (r) => r.id === 1 && r.parts
+  (r) => r.id === 1 && r.parts?.text && !("html" in r.parts)
 );
 test(
   "email_read headers",

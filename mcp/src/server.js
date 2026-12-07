@@ -84,7 +84,8 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
     }
     // An HTTP-200 { error } payload from the bridge is still a failed call.
     return {
-      content: [{ type: "text", text: JSON.stringify(result, null, 2) }],
+      // Compact JSON: indentation only costs the model tokens.
+      content: [{ type: "text", text: JSON.stringify(result) }],
       ...(result && result.error ? { isError: true } : {}),
     };
   } catch (err) {

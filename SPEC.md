@@ -124,7 +124,7 @@ tb list <folder>
 # Returns: id, date, author, subject, read, flagged, tags, folder, size
 
 # Full — for reading (highest detail)
-tb read <id>
+tb read <id> --full
 # Returns: all headers + text body + html body + attachment metadata
 
 # Custom field selection
@@ -251,7 +251,7 @@ tb read <messageId> --headers
 
 # Text body (recommended for AI processing)
 tb read <messageId>
-# Returns: headers + plaintext body + attachment list
+# Returns: headers + plaintext body + attachment list (HTML only when the message has no text part)
 
 # Full content
 tb read <messageId> --full

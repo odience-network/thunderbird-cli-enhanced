@@ -283,6 +283,19 @@ function compactify(data) {
   return data;
 }
 
+/**
+ * Default read is documented as headers + text, but the add-on returns parts.html too.
+ * Drop the HTML when there is a text part, so a plain read doesn't carry the body twice.
+ * HTML-only mail keeps its HTML (it is the only body). --full / mode "full" are untouched.
+ */
+export function withoutHtmlPart(data) {
+  const parts = data?.parts;
+  if (!parts || typeof parts !== "object" || !("html" in parts)) return data;
+  if (typeof parts.text !== "string" || !parts.text.trim()) return data;
+  const { html, ...rest } = parts;
+  return { ...data, parts: rest };
+}
+
 export function truncateBody(data, maxChars) {
   if (!maxChars || maxChars <= 0) return data;
   // read-batch returns a bare array of messages

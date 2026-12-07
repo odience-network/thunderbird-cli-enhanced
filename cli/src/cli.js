@@ -9,7 +9,7 @@
 
 import { createRequire } from "module";
 import { Command } from "commander";
-import { api, output, outputError, getConfig, parseRelativeDate, pathId, safeFileName } from "./client.js";
+import { api, output, outputError, getConfig, parseRelativeDate, pathId, safeFileName, withoutHtmlPart } from "./client.js";
 import { basename, extname } from "path";
 import {
   listNotes,
@@ -628,7 +628,7 @@ program
       output(data.parts?.text || data.body || "", getFormat(g), { ...outOpts, raw: true });
     } else {
       const data = await api("GET", `/messages/${pathId(messageId, "messageId")}`, null, timeout);
-      output(data, getFormat(g), outOpts);
+      output(withoutHtmlPart(data), getFormat(g), outOpts);
     }
   }));
 

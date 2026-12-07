@@ -90,7 +90,7 @@ tb list <folderId> [options]
 ## Read Messages
 
 ```bash
-tb read <messageId>                   # default: headers + text body + attachments
+tb read <messageId>                   # default: headers + text body + attachments (HTML only if there is no text part)
 tb read <messageId> --headers         # headers only (cheapest)
 tb read <messageId> --full            # include HTML body
 tb read <messageId> --raw             # raw RFC822

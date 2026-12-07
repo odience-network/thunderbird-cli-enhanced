@@ -10,7 +10,7 @@
  * `api` is injected by the server: api(method, path, body?) → response
  */
 
-import { parseRelativeDate, pathId } from "./client.js";
+import { parseRelativeDate, pathId, withoutHtmlPart } from "./client.js";
 import { listNotes, readNote, saveNote, appendNote, renderNoteHtml } from "./notes.js";
 import { transcribeAudio } from "./stt.js";
 import { basename, extname } from "path";
@@ -206,7 +206,7 @@ export const tools = [
   {
     name: "email_read",
     description:
-      "Read a specific email message. Modes: 'default' (headers + text body), 'headers' (cheapest), 'full' (with HTML), 'raw' (RFC822). Use maxBody to truncate long messages.",
+      "Read a specific email message. Modes: 'default' (headers + text body; HTML only when the message has no text part), 'headers' (cheapest), 'full' (with HTML), 'raw' (RFC822). Use maxBody to truncate long messages.",
     inputSchema: {
       type: "object",
       properties: {
@@ -236,7 +236,7 @@ export const tools = [
       else if (mode === "full") result = await api("GET", `/messages/${pathId(id, "messageId")}/full`);
       else if (mode === "check-download")
         result = await api("GET", `/messages/${pathId(id, "messageId")}/check-download`);
-      else result = await api("GET", `/messages/${pathId(id, "messageId")}`);
+      else result = withoutHtmlPart(await api("GET", `/messages/${pathId(id, "messageId")}`));
 
       // Apply maxBody truncation to every body form a mode returns (text, HTML, RFC822)
       if (args.maxBody > 0 && result) {
