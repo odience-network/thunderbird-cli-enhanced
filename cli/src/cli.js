@@ -9,7 +9,7 @@
 
 import { createRequire } from "module";
 import { Command } from "commander";
-import { api, output, outputError, getConfig, parseRelativeDate, pathId, safeFileName } from "./client.js";
+import { api, output, outputError, getConfig, parseRelativeDate, pathId, safeFileName, withoutHtmlPart } from "./client.js";
 import { basename, extname } from "path";
 import {
   listNotes,
@@ -147,7 +147,14 @@ function getOutputOpts(globalOpts, defaultFieldsPreset) {
 }
 
 function getTimeout(globalOpts) {
-  return parseInt(globalOpts.timeout) || 30000;
+  if (globalOpts.timeout === undefined) return 30000;
+  const ms = Number(globalOpts.timeout);
+  if (!Number.isInteger(ms) || ms <= 0) {
+    throw Object.assign(new Error(`--timeout must be a positive number of milliseconds, got "${globalOpts.timeout}"`), {
+      code: "INVALID_ARGS",
+    });
+  }
+  return ms;
 }
 
 function run(fn) {
@@ -159,6 +166,17 @@ function run(fn) {
       outputError(err, getFormat(g), { outputVersion: isV2(g) ? 2 : 1 });
     }
   };
+}
+
+// Count options (--limit, --offset, --hours, --days, --older-than, --size-*) take a whole
+// number >= 0. parseInt("3O") is NaN, which JSON.stringify sends as null, and the add-on treats
+// null as "not given": `tb bulk delete F --older-than 3O --confirm` would drop the age filter.
+function parseCount(value, flag) {
+  const text = String(value).trim();
+  if (!/^\d+$/.test(text)) {
+    throw Object.assign(new Error(`${flag} must be a whole number >= 0, got "${value}"`), { code: "INVALID_ARGS" });
+  }
+  return Number(text);
 }
 
 function parseIds(str) {
@@ -351,7 +369,7 @@ program
   .option("--days <n>", "look ahead this many days", "7")
   .action(run(async (opts) => {
     const g = program.opts();
-    const days = parseInt(opts.days) || 7;
+    const days = parseCount(opts.days, "--days");
     const start = startOfDay(new Date());
     const end = addDays(start, days);
     const result = await api("POST", "/calendar/clashes", { start: start.toISOString(), end: end.toISOString() }, getTimeout(g));
@@ -366,7 +384,7 @@ program
   .option("-l, --limit <n>", "max messages to consider", "50")
   .action(run(async (address, opts) => {
     const g = program.opts();
-    const limit = parseInt(opts.limit) || 50;
+    const limit = parseCount(opts.limit, "--limit");
     const result = await api("POST", "/messages/search", { fromAddress: address, limit }, getTimeout(g));
     const threads = groupMessagesIntoThreads(result?.messages);
     const markdown = renderFrom({ address, threads, hasMore: !!result?.hasMore });
@@ -541,7 +559,7 @@ program
     const g = program.opts();
     const body = {
       query,
-      limit: parseInt(opts.limit),
+      limit: parseCount(opts.limit, "--limit"),
     };
     if (opts.account) body.accountId = opts.account;
     if (opts.folder) body.folderId = opts.folder;
@@ -554,8 +572,8 @@ program
     if (opts.since) body.fromDate = parseRelativeDate(opts.since);
     if (opts.until) body.toDate = parseRelativeDate(opts.until);
     if (opts.hasAttachment) body.hasAttachment = true;
-    if (opts.sizeMin) body.sizeMin = parseInt(opts.sizeMin);
-    if (opts.sizeMax) body.sizeMax = parseInt(opts.sizeMax);
+    if (opts.sizeMin !== undefined) body.sizeMin = parseCount(opts.sizeMin, "--size-min");
+    if (opts.sizeMax !== undefined) body.sizeMax = parseCount(opts.sizeMax, "--size-max");
     if (opts.includeJunk) body.includeJunk = true;
 
     const data = await api("POST", "/messages/search", body, getTimeout(g));
@@ -577,11 +595,11 @@ program
     const g = program.opts();
     const body = {
       folderId,
-      limit: parseInt(opts.limit),
+      limit: parseCount(opts.limit, "--limit"),
     };
     if (opts.unread) body.unreadOnly = true;
     if (opts.flagged) body.flagged = true;
-    if (opts.offset) body.offset = parseInt(opts.offset);
+    if (opts.offset !== undefined) body.offset = parseCount(opts.offset, "--offset");
     if (opts.sort) body.sort = opts.sort;
     if (opts.sortOrder) body.sortOrder = opts.sortOrder;
 
@@ -621,7 +639,7 @@ program
       output(data.parts?.text || data.body || "", getFormat(g), { ...outOpts, raw: true });
     } else {
       const data = await api("GET", `/messages/${pathId(messageId, "messageId")}`, null, timeout);
-      output(data, getFormat(g), outOpts);
+      output(withoutHtmlPart(data), getFormat(g), outOpts);
     }
   }));
 
@@ -661,8 +679,8 @@ program
   .action(run(async (opts) => {
     const g = program.opts();
     const body = {
-      hours: parseInt(opts.hours),
-      limit: parseInt(opts.limit),
+      hours: parseCount(opts.hours, "--hours"),
+      limit: parseCount(opts.limit, "--limit"),
     };
     if (opts.unread) body.unreadOnly = true;
     if (opts.account) body.accountId = opts.account;
@@ -1091,7 +1109,7 @@ program
       body.messageId = parseInt(messageId);
     } else if (opts.folder) {
       body.folderId = opts.folder;
-      if (opts.limit) body.limit = parseInt(opts.limit);
+      if (opts.limit !== undefined) body.limit = parseCount(opts.limit, "--limit");
     }
     const data = await api("POST", "/messages/fetch", body, getTimeout(g));
     output(data, getFormat(g), getOutputOpts(g));
@@ -1132,7 +1150,7 @@ const contacts = program
     if (opts.book || opts.limit) {
       const body = {};
       if (opts.book) body.book = opts.book;
-      if (opts.limit) body.limit = parseInt(opts.limit);
+      if (opts.limit !== undefined) body.limit = parseCount(opts.limit, "--limit");
       const data = await api("POST", "/contacts/search", body, getTimeout(g));
       output(data, getFormat(g), getOutputOpts(g));
     } else {
@@ -1199,7 +1217,7 @@ program
     const g = program.opts();
     const body = { query };
     if (opts.book) body.book = opts.book;
-    if (opts.limit) body.limit = parseInt(opts.limit);
+    if (opts.limit !== undefined) body.limit = parseCount(opts.limit, "--limit");
     const data = await api("POST", "/contacts/search", body, getTimeout(g));
     output(data, getFormat(g), getOutputOpts(g));
   }));
@@ -1309,7 +1327,7 @@ bulk
     const timeout = getTimeout(g);
     const list = await api("POST", "/messages/list", {
       folderId,
-      limit: parseInt(opts.limit),
+      limit: parseCount(opts.limit, "--limit"),
       unreadOnly: true,
     }, timeout);
 
@@ -1332,14 +1350,15 @@ bulk
   .action(run(async (fromFolderId, toFolderId, opts) => {
     const g = program.opts();
     const timeout = getTimeout(g);
+    const olderThan = opts.olderThan === undefined ? undefined : parseCount(opts.olderThan, "--older-than");
     const list = await api("POST", "/messages/list", {
       folderId: fromFolderId,
-      limit: parseInt(opts.limit),
+      limit: parseCount(opts.limit, "--limit"),
     }, timeout);
 
     let toMove = list.messages || list;
-    if (opts.olderThan) {
-      const cutoff = new Date(Date.now() - parseInt(opts.olderThan) * 86400000);
+    if (olderThan !== undefined) {
+      const cutoff = new Date(Date.now() - olderThan * 86400000);
       toMove = toMove.filter(m => new Date(m.date) < cutoff);
     }
     if (opts.from) {
@@ -1379,10 +1398,10 @@ bulk
     }
     const timeout = getTimeout(g);
     const body = { folderId };
-    if (opts.olderThan) body.olderThan = parseInt(opts.olderThan);
+    if (opts.olderThan !== undefined) body.olderThan = parseCount(opts.olderThan, "--older-than");
     if (opts.from) body.from = opts.from;
     if (opts.subject) body.subject = opts.subject;
-    if (opts.limit) body.limit = parseInt(opts.limit);
+    if (opts.limit !== undefined) body.limit = parseCount(opts.limit, "--limit");
 
     const data = await api("POST", "/bulk/delete", body, timeout);
     output(data, fmt, getOutputOpts(g));
@@ -1399,10 +1418,10 @@ bulk
     const g = program.opts();
     const timeout = getTimeout(g);
     const body = { folderId, tagKey };
-    if (opts.olderThan) body.olderThan = parseInt(opts.olderThan);
+    if (opts.olderThan !== undefined) body.olderThan = parseCount(opts.olderThan, "--older-than");
     if (opts.from) body.from = opts.from;
     if (opts.subject) body.subject = opts.subject;
-    if (opts.limit) body.limit = parseInt(opts.limit);
+    if (opts.limit !== undefined) body.limit = parseCount(opts.limit, "--limit");
 
     const data = await api("POST", "/bulk/tag", body, timeout);
     output(data, getFormat(g), getOutputOpts(g));
@@ -1415,7 +1434,7 @@ bulk
   .action(run(async (folderId, opts) => {
     const g = program.opts();
     const body = { folderId };
-    if (opts.limit) body.limit = parseInt(opts.limit);
+    if (opts.limit !== undefined) body.limit = parseCount(opts.limit, "--limit");
     const data = await api("POST", "/bulk/fetch", body, getTimeout(g));
     output(data, getFormat(g), getOutputOpts(g));
   }));

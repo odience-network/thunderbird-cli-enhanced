@@ -239,7 +239,18 @@ export async function api(method, path, body = null, timeout = 30000) {
     throw err;
   }
 
-  const data = await res.json();
+  // The timeout signal also covers reading the body, so a stalled body is a TIMEOUT too.
+  let data;
+  try {
+    data = await res.json();
+  } catch (err) {
+    if (err.name === "TimeoutError") {
+      throw Object.assign(new Error("Request timed out"), { code: "TIMEOUT" });
+    }
+    throw Object.assign(new Error(`Bridge sent a response that is not JSON (HTTP ${res.status})`), {
+      code: "THUNDERBIRD_ERROR",
+    });
+  }
   if (res.status >= 400) {
     const err = new Error(data.error || `HTTP ${res.status}`);
     err.code =
@@ -275,4 +286,18 @@ export function parseRelativeDate(input) {
     return d.toISOString();
   }
   return input;
+}
+
+/**
+ * Same as cli/src/client.js (the two packages don't share code).
+ * Default read is documented as headers + text, but the add-on returns parts.html too.
+ * Drop the HTML when there is a text part, so a plain read doesn't carry the body twice.
+ * HTML-only mail keeps its HTML (it is the only body). --full / mode "full" are untouched.
+ */
+export function withoutHtmlPart(data) {
+  const parts = data?.parts;
+  if (!parts || typeof parts !== "object" || !("html" in parts)) return data;
+  if (typeof parts.text !== "string" || !parts.text.trim()) return data;
+  const { html, ...rest } = parts;
+  return { ...data, parts: rest };
 }

@@ -10,7 +10,7 @@
  * `api` is injected by the server: api(method, path, body?) → response
  */
 
-import { parseRelativeDate, pathId } from "./client.js";
+import { parseRelativeDate, pathId, withoutHtmlPart } from "./client.js";
 import { listNotes, readNote, saveNote, appendNote, renderNoteHtml } from "./notes.js";
 import { transcribeAudio } from "./stt.js";
 import { basename, extname } from "path";
@@ -206,7 +206,7 @@ export const tools = [
   {
     name: "email_read",
     description:
-      "Read a specific email message. Modes: 'default' (headers + text body), 'headers' (cheapest), 'full' (with HTML), 'raw' (RFC822). Use maxBody to truncate long messages.",
+      "Read a specific email message. Modes: 'default' (headers + text body; HTML only when the message has no text part), 'headers' (cheapest), 'full' (with HTML), 'raw' (RFC822). Use maxBody to truncate long messages.",
     inputSchema: {
       type: "object",
       properties: {
@@ -222,7 +222,7 @@ export const tools = [
         },
         maxBody: {
           type: "number",
-          description: "Truncate body to N characters",
+          description: "Truncate the text, HTML and raw body to N characters each",
         },
       },
       required: ["messageId"],
@@ -236,12 +236,16 @@ export const tools = [
       else if (mode === "full") result = await api("GET", `/messages/${pathId(id, "messageId")}/full`);
       else if (mode === "check-download")
         result = await api("GET", `/messages/${pathId(id, "messageId")}/check-download`);
-      else result = await api("GET", `/messages/${pathId(id, "messageId")}`);
+      else result = withoutHtmlPart(await api("GET", `/messages/${pathId(id, "messageId")}`));
 
-      // Apply maxBody truncation
-      if (args.maxBody && result?.parts?.text && result.parts.text.length > args.maxBody) {
-        result.parts.text = result.parts.text.slice(0, args.maxBody) + "\n...[truncated]";
-        result.parts.textTruncated = true;
+      // Apply maxBody truncation to every body form a mode returns (text, HTML, RFC822)
+      if (args.maxBody > 0 && result) {
+        for (const [obj, key] of [[result.parts, "text"], [result.parts, "html"], [result, "raw"]]) {
+          if (typeof obj?.[key] === "string" && obj[key].length > args.maxBody) {
+            obj[key] = obj[key].slice(0, args.maxBody) + "\n...[truncated]";
+            obj[`${key}Truncated`] = true;
+          }
+        }
       }
       return result;
     },
@@ -477,6 +481,7 @@ export const tools = [
         messageIds: {
           type: "array",
           items: { type: "number" },
+          minItems: 1,
           description: "Message IDs",
         },
         read: { type: "boolean", description: "Mark as read (true) or unread (false)" },
@@ -490,6 +495,12 @@ export const tools = [
       if (args.read !== undefined) props.read = args.read;
       if (args.flagged !== undefined) props.flagged = args.flagged;
       if (args.junk !== undefined) props.junk = args.junk;
+      // Without a change every update is a no-op, yet the old reply still said success.
+      if (!args.messageIds?.length || Object.keys(props).length === 0) {
+        throw Object.assign(new Error("Provide at least one message ID and one of read, flagged or junk"), {
+          code: "INVALID_ARGS",
+        });
+      }
       const results = [];
       for (const id of args.messageIds) {
         results.push(await api("POST", "/messages/update", { messageId: id, ...props }));
