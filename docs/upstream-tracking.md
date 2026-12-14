@@ -11,18 +11,18 @@ batched into one add-on version and one ATN manual review.
 
 ## Watermark
 
-Last run: **2026-12-07** (ODIAA-3077). Previous: 2026-11-30 (ODIAA-3001), 2026-11-23 (ODIAA-2938), 2026-11-16 (ODIAA-2850), 2026-11-09 (ODIAA-2762), 2026-11-02 (ODIAA-2682), 2026-10-26 (ODIAA-2614), 2026-10-19 (ODIAA-2541), 2026-10-12 (ODIAA-2491), 2026-10-05 (ODIAA-2402, first run).
+Last run: **2026-12-14** (ODIAA-3144). Previous: 2026-12-07 (ODIAA-3077), 2026-11-30 (ODIAA-3001), 2026-11-23 (ODIAA-2938), 2026-11-16 (ODIAA-2850), 2026-11-09 (ODIAA-2762), 2026-11-02 (ODIAA-2682), 2026-10-26 (ODIAA-2614), 2026-10-19 (ODIAA-2541), 2026-10-12 (ODIAA-2491), 2026-10-05 (ODIAA-2402, first run).
 
 Upstream `vitalio-sh/thunderbird-cli` `main`: **`ee7a0a1`** (2026-12-03). Before that `ac19bd4` (2026-11-12) and `465613d` (our baseline).
 Other upstream heads: `fix/1.1.1` `27b8c70` and `integrate/open-prs` `c5e5d02` (both merged into `main`).
 The Dependabot PRs #31–#35, #37, #39 and #41 and the fork PRs #26, #27, #38 and #40 were merged or closed on 2026-11-12.
-PRs #50, #51, #54, #55 and #56 were merged and #57/#58 (Dependabot) closed on 2026-12-03; issues #52 and #53 closed. r3vs PRs #59 and #60 were closed unmerged on 2026-12-06 (head fork deleted). No open upstream PRs or issues as of 2026-12-07.
+PRs #50, #51, #54, #55 and #56 were merged and #57/#58 (Dependabot) closed on 2026-12-03; issues #52 and #53 closed. r3vs PRs #59 and #60 were closed unmerged on 2026-12-06 (head fork deleted). No open upstream PRs or issues as of 2026-12-07. On 2026-12-14 reinhardullrich opened PRs #61–#64 (all open); `main` unchanged at `ee7a0a1`.
 Latest upstream release: `v1.3.0` (2026-12-03, add-on 2.3.0). Before that: `v1.2.0` (2026-11-12, add-on 2.2.0) and `v1.1.1` (same day, add-on 2.1.1).
 
 Thunderbird: release 161.0, beta 162.0b4, ESR 153.8.0esr. Our
-`strict_max_version` is `156.*` (see ODIAA-2403). webext-experiments `calendar/`: latest commit `b094c85` (2026-11-20); our pin is still `b7f7cb3`. No new `calendar/` commit as of 2026-12-07.
+`strict_max_version` is `156.*` (see ODIAA-2403). webext-experiments `calendar/`: latest commit `b094c85` (2026-11-20); our pin is still `b7f7cb3`. No new `calendar/` commit as of 2026-12-14.
 
-Forks (17), last-seen head per branch with commits ahead of upstream `main`:
+Forks (19), last-seen head per branch with commits ahead of upstream `main`:
 
 | Fork | Branch | Ahead | Last-seen SHA |
 |---|---|---|---|
@@ -38,25 +38,31 @@ Forks (17), last-seen head per branch with commits ahead of upstream `main`:
 | inrainbws | main | 11 | `dfaadd1` |
 | jctots | fix/bridge-auth-token | 1 | `ba56442` |
 | le-dawg | main | 3 | `d6c7a1c` (rebased on upstream `main` 2026-12-04; was `777d58a`) |
-| reinhardullrich | main | 9 | `8cf32b9` |
+| reinhardullrich | main | 13 | `baf6109` (was `8cf32b9`) |
+| reinhardullrich | fix/upstream-mail-edge-cases | 1 | `d6acafe` (= upstream PR #61) |
+| reinhardullrich | feat/upstream-reply-controls | 2 | `32f822e` (= upstream PR #62) |
+| reinhardullrich | feat/upstream-mailbox-write-block | 2 | `3d39dfe` (= upstream PR #63) |
+| reinhardullrich | feat/upstream-bridge-pairing | 2 | `03abf2e` (= upstream PR #64) |
 | reinhardullrich | fix/reply-quoted-images | 3 | `612b9a0` (merged upstream as PR #50) |
 | reinhardullrich | feat/optional-inline-forwarding | 7 | `0221513` (merged upstream as PR #51) |
 | detrax | fix/search-newest-first | 1 | `5fa4b47` (merged upstream as PR #54) |
 | dboeckenhoff | main | 10 | `9dca29e` |
 | dboeckenhoff | feat/reply-cc | 9 | `9828747` |
 | dboeckenhoff | feat/compose-attachments | 7 | `8b203ad` |
+| dboeckenhoff | feat/send-draft | 11 | `e354ce4` |
+| dboeckenhoff | fix/bridge-auth | 12 | `b398772` (= `feat/send-draft` + 1) |
 | marcreynolds | security/bridge-hardening | 2 | `43b5c17` |
-| KaiSingL | main | 29 | `0b3a5d7` |
+| KaiSingL | main | 30 | `0925f04` (was `0b3a5d7`) |
 | helios57 | hardening | 16 | `75c6a6c` (first 6 = upstream PR #26) |
 | helios57 | main | 18 | `97dfe94` |
 | helios57 | feat/drafts-and-attachments | 17 | `ba1fe9a` (= `main` minus `97dfe94`) |
 | FernDragonborn | personal-build-1.1 | 4 | `0e6499e` (same changes as `harden-bridge-paths`) |
 
 No unique commits: mikepage, FernDragonborn `main` and `harden-bridge-paths` (`2a5d110`, merged upstream as PR #38), stutiredboy (new
-2026-10-20, `main` = upstream `465613d`), spenserhale (`main` = upstream `ac19bd4`; first listed 2026-12-07), and the `main` of ph-fritsch, DreatNU-oss, jctots and marcreynolds. Dependabot branches on forks are
+2026-10-20, `main` = upstream `465613d`), spenserhale (`main` = upstream `ac19bd4`; first listed 2026-12-07), Kppro and nump-ia (first listed 2026-12-14; `main` = upstream `ee7a0a1`, other nump-ia branches = upstream branches), and the `main` of ph-fritsch, DreatNU-oss, jctots and marcreynolds. Dependabot branches on forks are
 ignored, because our own `npm audit` covers dependencies.
 
-Our repo `odience-network/thunderbird-cli-enhanced`: no issues and no forks as of 2026-12-07 (only our own PRs; #41 still open).
+Our repo `odience-network/thunderbird-cli-enhanced`: no issues and no forks as of 2026-12-14 (only our own PRs; #41 still open).
 PRs #36–#40 were merged into `main` on 2026-11-09 with board approval (ODIAA-2762); no tag or release.
 
 ## Triage ledger
@@ -260,6 +266,26 @@ Decision values: adopted PR #N, backlog ODIAA-N, rejected (reason), already in m
 | other forks | — | No push since 2026-11-30 | nothing new |
 | Thunderbird | 161.0 release, 162.0b4, ESR 153.8.0esr; webext-experiments `calendar/` `b094c85` | No change that affects us beyond ODIAA-2403 | backlog ODIAA-2403 (no new comment) |
 
+### 2026-12-14
+
+| Source | Ref | Summary | Decision |
+|---|---|---|---|
+| upstream | PR #61 / `d6acafe` (reinhardullrich, open) | CLI/MCP: count options go through a validating parser, an explicit 0 is sent, `--fields` keeps a failed batch row's id/error, MCP mark refuses empty calls | adopted PR #41 (reimplemented: `parseCount`, `pickFields`, `email_mark`; `npm run test:count-args`). Our `bulk delete --older-than 3O` sent `null`, so the add-on skipped the age filter |
+| upstream | PR #61 / `d6acafe` | Add-on: thread falls back to the original message, text attachments without part IDs stay out of the body, `<pre>` whitespace kept | backlog ODIAA-2403 (comment; `extension/`) |
+| upstream | PR #62 / `32f822e` | `tb reply --from/--to` overrides on a separate route; `tb inspect-compose` for bridge-opened tabs | backlog ODIAA-2403 (comment; design with bfg1981 `3980c82` and dboeckenhoff `9828747`) |
+| upstream | PR #63 / `3d39dfe` | Opt-in runtime switch in the add-on options that blocks mailbox changes | backlog ODIAA-3145 (access-policy change; can only tighten the build-time policy) |
+| upstream | PR #64 / `03abf2e` | Opt-in HMAC pairing between bridge and add-on over WebSocket | backlog ODIAA-2404 (comment) |
+| reinhardullrich | `eecff24` | Inline forward keeps line breaks and automatic recipients | backlog ODIAA-2403 (comment; only with #51) |
+| reinhardullrich | `675aabf` | Newest-first search, HTML-only reads, MCP validation | already covered: same ground as upstream #54/#55 (2026-12-07) and #61 (above) |
+| reinhardullrich | `baf6109` | Draft inspection when the editor can't check inline images | backlog ODIAA-2403 (part of the #62 work) |
+| reinhardullrich | `b862c6b` | Short systemd socket paths on GitHub runners (tests) | rejected: fork CI only |
+| dboeckenhoff | `e354ce4` | `tb send-draft`; compose window closed when a later compose step fails; `--ws-port` build option | backlog ODIAA-2403 (comment; new send path needs the `send` switch) |
+| dboeckenhoff | `b398772` | Per-start bridge token file, no CORS, Origin/Host checks, WebSocket only from `moz-extension://` | backlog ODIAA-2404 (comment; bridge security model) |
+| KaiSingL | `0925f04` | SETUP/README: "Thunderbird doesn't need signing, so a locally-built XPI installs permanently" | deferred: our SETUP.md says the opposite; check on a release Thunderbird profile before changing either |
+| Kppro, nump-ia | new forks | No commits ahead of upstream | nothing new |
+| other forks | — | No push since 2026-12-07 | nothing new |
+| Thunderbird | 161.0 release, ESR 153.8.0esr; webext-experiments `calendar/` `b094c85` | No change that affects us beyond ODIAA-2403 | nothing new |
+
 ### Ideas from similar projects (ideas only, no code read)
 
 | Project | Idea | Decision |
@@ -285,3 +311,6 @@ Decision values: adopted PR #N, backlog ODIAA-N, rejected (reason), already in m
 | MakeDo654/thunderbird-mcp (v0.2.0) | Learn the user's writing style from what happens to assistant drafts (sent, edited, discarded) | rejected for now: stores derived data about the user's mail; out of scope without a privacy design |
 | commonpost/thunderbird-mcp (v0.28.0) | Save a message as an `.eml` file, and attachments, into folders the user listed beforehand | deferred: candidate CLI-only `tb read --raw --output <file>` that reuses the `--output-dir` name checks |
 | TKasperczyk/thunderbird-mcp (v0.11.0) | Custom `X-` headers and inline HTML images when composing | already tracked: ODIAA-2407 (repeated `--header`); inline images deferred with compose attachments |
+| commonpost/thunderbird-mcp (v0.29.0) | Thunderbird asks the user before an assistant moves or deletes many messages at once (threshold in options, off by default) | deferred: `extension/` + access; consider with ODIAA-3145 |
+| paulo-freitas-tavares/thunderbird-mcp-paulo | Verified cross-account moves: copy, check identity/size/SHA-256 at the destination, then move the original to a retention folder; transfer records to inspect and reconcile | deferred: new `extension/` feature |
+| commonpost/thunderbird-mcp (v0.29.0) | Photos pasted inline in a text message are listed and saved as attachments | deferred: `extension/` attachment parsing, next extension batch |
