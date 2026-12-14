@@ -252,7 +252,10 @@ export function getConfig() {
 
 function pickFields(obj, fields) {
   const result = {};
-  for (const f of fields) {
+  // A failed batch row ({ id, error, code }) keeps what identifies it and why it failed,
+  // whatever --fields asked for; otherwise it would print as {}.
+  const keys = obj && obj.error ? [...new Set([...fields, "id", "error", "code"])] : fields;
+  for (const f of keys) {
     if (f in obj) result[f] = obj[f];
   }
   return result;

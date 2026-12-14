@@ -60,6 +60,7 @@ npm run test:skills          # deterministic skills (today/week/clashes/from)
 npm run test:path-ids        # IDs in bridge request paths cannot change the route (CLI and MCP)
 npm run test:client-errors   # Timeouts, non-JSON bodies, HTTP-200 errors and --timeout values (CLI and MCP)
 npm run test:read-default    # default read drops the HTML part when there is text (CLI and MCP)
+npm run test:count-args      # count options are validated, failed batch rows keep their error, email_mark needs a change
 npm run test:mcp             # MCP server integration (spawns server)
 npm run test:all             # all of the above + MCP concurrency + npm pack check
 npm run verify               # everything CI runs: build XPI, lint, all test suites

@@ -481,6 +481,7 @@ export const tools = [
         messageIds: {
           type: "array",
           items: { type: "number" },
+          minItems: 1,
           description: "Message IDs",
         },
         read: { type: "boolean", description: "Mark as read (true) or unread (false)" },
@@ -494,6 +495,12 @@ export const tools = [
       if (args.read !== undefined) props.read = args.read;
       if (args.flagged !== undefined) props.flagged = args.flagged;
       if (args.junk !== undefined) props.junk = args.junk;
+      // Without a change every update is a no-op, yet the old reply still said success.
+      if (!args.messageIds?.length || Object.keys(props).length === 0) {
+        throw Object.assign(new Error("Provide at least one message ID and one of read, flagged or junk"), {
+          code: "INVALID_ARGS",
+        });
+      }
       const results = [];
       for (const id of args.messageIds) {
         results.push(await api("POST", "/messages/update", { messageId: id, ...props }));
